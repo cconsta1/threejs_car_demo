@@ -81,15 +81,47 @@ world.solver.iterations = 20
  * Loaders
  */
 
-// Fade out the loading screen and fade in the buttons once the car and the floor are ready
-const loadingManager = new THREE.LoadingManager(() => {
-    const loadingScreen = document.getElementById('loading-screen')
-    loadingScreen.classList.add('fade-out')
-    document.body.classList.add('loaded')
-    loadingScreen.addEventListener('transitionend', () => {
-        loadingScreen.remove()
-    })
-})
+const loadingScreen = document.getElementById('loading-screen')
+const loaderProgress = loadingScreen.querySelector('.loader-progress')
+
+const loadingProgress = {
+    files: 0,
+    model: null
+}
+
+const updateLoader = () => {
+    // The car is most of the download (when its size is known), the floor textures are the rest
+    const progress = loadingProgress.model === null
+        ? loadingProgress.files
+        : loadingProgress.model * 0.85 + loadingProgress.files * 0.15
+    loaderProgress.style.strokeDasharray = `${progress * 100} 100`
+}
+
+const loadingManager = new THREE.LoadingManager(
+    // Loaded: complete the circle, then fade out the loading screen and fade in the buttons
+    () => {
+        loadingProgress.files = 1
+        loadingProgress.model = 1
+        updateLoader()
+
+        window.setTimeout(() => {
+            loadingScreen.classList.add('fade-out')
+            document.body.classList.add('loaded')
+        }, 400)
+
+        loadingScreen.addEventListener('transitionend', (event) => {
+            if (event.target === loadingScreen && event.propertyName === 'opacity') {
+                loadingScreen.remove()
+            }
+        })
+    },
+
+    // Progress
+    (url, itemsLoaded, itemsTotal) => {
+        loadingProgress.files = itemsLoaded / itemsTotal
+        updateLoader()
+    }
+)
 
 const textureLoader = new THREE.TextureLoader(loadingManager)
 
@@ -107,10 +139,19 @@ new Floor(scene, world, textureLoader, anisotropy)
 const car = new Car(scene, world)
 
 // "Vintage Racing Car" by Mateusz Woliński (https://skfb.ly/o8wJy)
-gltfLoader.load('models/vintage_racing_car/vintage_racing_car.glb', (gltf) => {
-    car.setModel(gltf.scene, anisotropy)
-    chaseCamera.follow(car.chassisMesh)
-})
+gltfLoader.load(
+    'models/vintage_racing_car/vintage_racing_car.glb',
+    (gltf) => {
+        car.setModel(gltf.scene, anisotropy)
+        chaseCamera.follow(car.chassisMesh)
+    },
+    (event) => {
+        if (event.lengthComputable) {
+            loadingProgress.model = event.loaded / event.total
+            updateLoader()
+        }
+    }
+)
 
 document.getElementById('reset').addEventListener('click', (event) => {
     car.reset()

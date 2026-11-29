@@ -12,7 +12,13 @@
 <body>
 
     <section id="loading-screen">
-        <div id="loader"></div>
+        <svg id="loader" viewBox="0 0 160 160" role="progressbar" aria-label="Loading">
+            <circle class="loader-track" cx="80" cy="80" r="76" pathLength="100" />
+            <circle class="loader-progress" cx="80" cy="80" r="76" pathLength="100" />
+            <circle class="loader-ring loader-ring-outer" cx="80" cy="80" r="62" pathLength="100" />
+            <circle class="loader-ring loader-ring-middle" cx="80" cy="80" r="56" pathLength="100" />
+            <circle class="loader-ring loader-ring-inner" cx="80" cy="80" r="46" pathLength="100" />
+        </svg>
     </section>
 
     <canvas class="webgl"></canvas>

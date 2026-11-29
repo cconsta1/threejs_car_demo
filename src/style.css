@@ -17,71 +17,91 @@ body {
 
 /**
  * Loading screen
+ *
+ * The original three spinning arcs, redrawn as smooth SVG rings
  */
 
 #loading-screen {
-    position: absolute;
+    position: fixed;
     z-index: 1000;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background-color: #000000;
-    opacity: 1;
-    transition: 1s opacity;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at 50% 50%, #0d1420 0%, #05070b 65%, #000000 100%);
+    transition: opacity 0.9s ease, visibility 0.9s;
 }
 
 #loading-screen.fade-out {
     opacity: 0;
+    visibility: hidden;
 }
 
 #loader {
-    display: block;
-    position: relative;
-    left: 50%;
-    top: 50%;
     width: 150px;
     height: 150px;
-    margin: -75px 0 0 -75px;
-    border-radius: 50%;
-    border: 3px solid transparent;
-    border-top-color: #0e7cfa;
-    animation: spin 2s linear infinite;
+    overflow: visible;
+    filter: drop-shadow(0 0 10px rgba(14, 124, 250, 0.35));
+    transition: transform 0.9s ease;
 }
 
-#loader:before {
-    content: "";
-    position: absolute;
-    top: 5px;
-    left: 5px;
-    right: 5px;
-    bottom: 5px;
-    border-radius: 50%;
-    border: 3px solid transparent;
-    border-top-color: #585b5e;
-    animation: spin 3s linear infinite;
+#loading-screen.fade-out #loader {
+    transform: scale(0.85);
 }
 
-#loader:after {
-    content: "";
-    position: absolute;
-    top: 15px;
-    left: 15px;
-    right: 15px;
-    bottom: 15px;
-    border-radius: 50%;
-    border: 3px solid transparent;
-    border-top-color: #0800ff;
-    animation: spin 1.5s linear infinite;
+#loader circle {
+    fill: none;
+    transform-box: fill-box;
+    transform-origin: center;
+}
+
+/* Thin outer circle that fills up while the car downloads */
+.loader-track {
+    stroke: rgba(255, 255, 255, 0.06);
+    stroke-width: 1.5;
+}
+
+.loader-progress {
+    stroke: rgba(255, 255, 255, 0.4);
+    stroke-width: 1.5;
+    stroke-dasharray: 0 100;
+    transform: rotate(-90deg);
+    transition: stroke-dasharray 0.3s ease-out;
+}
+
+/* The three arcs */
+.loader-ring {
+    stroke-width: 3;
+    stroke-linecap: round;
+    animation: spin 2s cubic-bezier(0.55, 0.15, 0.45, 0.85) infinite;
+}
+
+.loader-ring-outer {
+    stroke: #0e7cfa;
+    stroke-dasharray: 26 74;
+}
+
+.loader-ring-middle {
+    stroke: #8a9099;
+    stroke-dasharray: 18 82;
+    animation-duration: 3s;
+}
+
+.loader-ring-inner {
+    stroke: #3a4dff;
+    stroke-dasharray: 30 70;
+    animation-duration: 1.5s;
 }
 
 @keyframes spin {
-    0% {
-        transform: rotate(0deg);
-    }
-
-    100% {
+    to {
         transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .loader-ring {
+        animation-duration: 6s;
     }
 }
 
