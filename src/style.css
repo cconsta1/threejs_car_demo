@@ -15,9 +15,13 @@ body {
     outline: none;
 }
 
+/**
+ * Loading screen
+ */
+
 #loading-screen {
     position: absolute;
-    z-index: 2;
+    z-index: 1000;
     top: 0;
     left: 0;
     width: 100%;
@@ -42,7 +46,6 @@ body {
     border-radius: 50%;
     border: 3px solid transparent;
     border-top-color: #0e7cfa;
-    -webkit-animation: spin 2s linear infinite;
     animation: spin 2s linear infinite;
 }
 
@@ -56,7 +59,6 @@ body {
     border-radius: 50%;
     border: 3px solid transparent;
     border-top-color: #585b5e;
-    -webkit-animation: spin 3s linear infinite;
     animation: spin 3s linear infinite;
 }
 
@@ -70,109 +72,95 @@ body {
     border-radius: 50%;
     border: 3px solid transparent;
     border-top-color: #0800ff;
-    -webkit-animation: spin 1.5s linear infinite;
     animation: spin 1.5s linear infinite;
-}
-
-@-webkit-keyframes spin {
-    0% {
-        -webkit-transform: rotate(0deg);
-        -ms-transform: rotate(0deg);
-        transform: rotate(0deg);
-    }
-
-    100% {
-        -webkit-transform: rotate(360deg);
-        -ms-transform: rotate(360deg);
-        transform: rotate(360deg);
-    }
 }
 
 @keyframes spin {
     0% {
-        -webkit-transform: rotate(0deg);
-        -ms-transform: rotate(0deg);
         transform: rotate(0deg);
     }
 
     100% {
-        -webkit-transform: rotate(360deg);
-        -ms-transform: rotate(360deg);
         transform: rotate(360deg);
     }
 }
 
-#button {
+/**
+ * Buttons
+ */
+
+#reset,
+#source {
     position: fixed;
-    bottom: 16px;
-    right: 16px;
-
-    padding: 12px;
-    border-radius: 50%;
-    margin-bottom: 0px;
-
-    background-color: #FFF;
-    opacity: .9;
     z-index: 999;
-
-    box-shadow: 0 0 4px rgba(0, 0, 0, .15);
-}
-
-#button:hover {
-    cursor: pointer;
-    opacity: 1;
-}
-
-#button img {
     display: block;
-    width: var(--icon-size);
+    padding: 12px;
+    border: none;
+    border-radius: 50%;
+    background-color: #fff;
+    box-shadow: 0 0 4px rgba(0, 0, 0, 0.15);
+    cursor: pointer;
 }
 
-#button.text {
-    border-radius: 25px;
-    padding-right: 20px;
-    padding-left: 20px;
-    color: var(--color-blue);
+/* Hidden until the car is loaded */
+#reset,
+#source,
+#hint {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.6s;
+}
+
+.loaded #reset,
+.loaded #source {
+    opacity: 0.9;
+    visibility: visible;
+}
+
+.loaded #hint {
+    opacity: 0.75;
+    visibility: visible;
+}
+
+.loaded #reset:hover,
+.loaded #source:hover {
     opacity: 1;
-    font-weight: 500;
 }
 
-/* #reset {
-    position: absolute;
-    background: #FFF;
-    opacity: 0.5;
-    width: 2.5em;
-    height: 2.5em;
-    bottom: 1em;
-    right: 1em;
-    border-radius: 10px;
+#reset:focus {
+    outline: none;
 }
 
-#reset:hover {
-    opacity: 1.0;
-    background: #585b5e;
-} */
-
+#reset:focus-visible {
+    outline: 2px solid #0e7cfa;
+}
 
 #reset {
-    position: absolute;
     top: 16px;
     left: 16px;
-    width: 2.0em;
-    height: 2.0em;
-
-    padding: 12px;
-    border-radius: 50%;
-    margin-bottom: 0px;
-
-    background-color: #FFF;
-    opacity: .9;
-    z-index: 999;
-
-    box-shadow: 0 0 4px rgba(0, 0, 0, .15);
 }
 
-#reset:hover {
-    cursor: pointer;
-    opacity: 1;
+#source {
+    bottom: 16px;
+    right: 16px;
+}
+
+#reset img,
+#source img {
+    display: block;
+    width: 24px;
+    height: 24px;
+}
+
+#hint {
+    position: fixed;
+    z-index: 999;
+    bottom: 22px;
+    left: 16px;
+    font-family: system-ui, sans-serif;
+    font-size: 13px;
+    color: #fff;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+    pointer-events: none;
+    user-select: none;
 }
