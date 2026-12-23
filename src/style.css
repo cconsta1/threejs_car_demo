@@ -1,11 +1,52 @@
+@font-face {
+    font-family: 'League Gothic';
+    font-display: block;
+    src: url('/fonts/league-gothic-400-latin.woff2') format('woff2');
+}
+
+:root {
+    --font: 'League Gothic', 'Arial Narrow', sans-serif;
+    --ink: #1f1a17;
+    --paper: #f3efe8;
+    --sky: #dfe5e8;
+}
+
 * {
     margin: 0;
     padding: 0;
+    box-sizing: border-box;
 }
 
 html,
 body {
+    height: 100%;
     overflow: hidden;
+    overscroll-behavior: none;
+    background: var(--sky);
+}
+
+/* No text selection, zoom or long press menus while driving with the thumbs */
+body {
+    font-family: var(--font);
+    color: var(--ink);
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+button {
+    border: none;
+    background: none;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
 }
 
 .webgl {
@@ -13,174 +54,202 @@ body {
     top: 0;
     left: 0;
     outline: none;
+    touch-action: none;
 }
 
 /**
- * Loading screen
- *
- * The original three spinning arcs, redrawn as smooth SVG rings
+ * Start screen
  */
 
-#loading-screen {
+#start-screen {
     position: fixed;
-    z-index: 1000;
+    z-index: 2;
     inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: radial-gradient(circle at 50% 50%, #0d1420 0%, #05070b 65%, #000000 100%);
-    transition: opacity 0.9s ease, visibility 0.9s;
+    padding: max(7vh, env(safe-area-inset-top)) 24px 0;
+    text-align: center;
+    background-color: var(--sky);
+    transition: background-color 0.6s, opacity 0.4s, visibility 0.4s;
 }
 
-#loading-screen.fade-out {
+#start-screen.ready {
+    background-color: transparent;
+}
+
+.started #start-screen {
     opacity: 0;
     visibility: hidden;
 }
 
-#loader {
-    width: 150px;
-    height: 150px;
-    overflow: visible;
-    filter: drop-shadow(0 0 10px rgba(14, 124, 250, 0.35));
-    transition: transform 0.9s ease;
+h1 {
+    font-size: clamp(3.5rem, min(9vw, 15vh), 6rem);
+    font-weight: 400;
+    line-height: 1;
 }
 
-#loading-screen.fade-out #loader {
-    transform: scale(0.85);
+#start {
+    margin-top: 0.75rem;
+    line-height: 1.2;
+    font-size: 1.5rem;
+    letter-spacing: 0.02em;
+    font-variant-numeric: tabular-nums;
 }
 
-#loader circle {
+/* The whole screen is the button */
+#start::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+}
+
+/**
+ * While driving
+ */
+
+#menu,
+#hint,
+#touch-controls {
+    position: fixed;
+    z-index: 1;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.4s;
+}
+
+.started #menu,
+.started #hint,
+.started #touch-controls {
+    opacity: 1;
+    visibility: visible;
+}
+
+#menu {
+    top: max(8px, env(safe-area-inset-top));
+    left: max(8px, env(safe-area-inset-left));
+    right: max(8px, env(safe-area-inset-right));
+    display: flex;
+}
+
+#menu > * {
+    padding: 11px;
+    color: inherit;
+}
+
+#source {
+    margin-left: auto;
+}
+
+svg {
+    display: block;
+    width: 26px;
+    height: 26px;
     fill: none;
-    transform-box: fill-box;
-    transform-origin: center;
-}
-
-/* Thin outer circle that fills up while the car downloads */
-.loader-track {
-    stroke: rgba(255, 255, 255, 0.06);
-    stroke-width: 1.5;
-}
-
-.loader-progress {
-    stroke: rgba(255, 255, 255, 0.4);
-    stroke-width: 1.5;
-    stroke-dasharray: 0 100;
-    transform: rotate(-90deg);
-    transition: stroke-dasharray 0.3s ease-out;
-}
-
-/* The three arcs */
-.loader-ring {
-    stroke-width: 3;
+    stroke: currentColor;
+    stroke-width: 2;
     stroke-linecap: round;
-    animation: spin 2s cubic-bezier(0.55, 0.15, 0.45, 0.85) infinite;
+    stroke-linejoin: round;
 }
 
-.loader-ring-outer {
-    stroke: #0e7cfa;
-    stroke-dasharray: 26 74;
+#mute[aria-pressed='true'] .waves {
+    display: none;
 }
 
-.loader-ring-middle {
-    stroke: #8a9099;
-    stroke-dasharray: 18 82;
-    animation-duration: 3s;
+#hint {
+    bottom: 14px;
+    left: 18px;
+    font-size: 1.25rem;
+    letter-spacing: 0.02em;
+    color: var(--paper);
+    pointer-events: none;
 }
 
-.loader-ring-inner {
-    stroke: #3a4dff;
-    stroke-dasharray: 30 70;
-    animation-duration: 1.5s;
+/**
+ * Touch controls
+ */
+
+#touch-controls {
+    display: none;
+    inset: auto 0 0;
+    height: 55%;
+    color: var(--paper);
+    pointer-events: none;
 }
 
-@keyframes spin {
-    to {
-        transform: rotate(360deg);
+#steer,
+#pedals {
+    position: absolute;
+    pointer-events: auto;
+    touch-action: none;
+}
+
+/* The left half listens, only the line and the knob are visible */
+#steer {
+    inset: 0 50% 0 0;
+}
+
+#steer::before,
+#knob {
+    content: '';
+    position: absolute;
+    left: calc(max(28px, env(safe-area-inset-left)) + 60px);
+    bottom: calc(66px + env(safe-area-inset-bottom));
+}
+
+#steer::before {
+    width: 120px;
+    height: 2px;
+    margin-left: -60px;
+    background-color: var(--paper);
+    opacity: 0.5;
+}
+
+#knob {
+    width: 52px;
+    height: 52px;
+    margin: 0 0 -25px -26px;
+    border-radius: 50%;
+    background-color: var(--paper);
+    opacity: 0.9;
+}
+
+#pedals {
+    right: max(20px, env(safe-area-inset-right));
+    bottom: calc(24px + env(safe-area-inset-bottom));
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+}
+
+#pedals button {
+    width: 72px;
+    height: 84px;
+    border: 2px solid var(--paper);
+    border-radius: 6px;
+    font-size: 1.375rem;
+    letter-spacing: 0.02em;
+    touch-action: none;
+}
+
+#pedals button:last-child {
+    height: 124px;
+}
+
+#pedals button.pressed {
+    color: var(--ink);
+    background-color: var(--paper);
+}
+
+@media (pointer: coarse) {
+    #touch-controls {
+        display: block;
+    }
+
+    #hint {
+        display: none;
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .loader-ring {
-        animation-duration: 6s;
+    #start-screen {
+        transition-duration: 0.01s;
     }
-}
-
-/**
- * Buttons
- */
-
-#reset,
-#source {
-    position: fixed;
-    z-index: 999;
-    display: block;
-    padding: 12px;
-    border: none;
-    border-radius: 50%;
-    background-color: #fff;
-    box-shadow: 0 0 4px rgba(0, 0, 0, 0.15);
-    cursor: pointer;
-}
-
-/* Hidden until the car is loaded */
-#reset,
-#source,
-#hint {
-    opacity: 0;
-    visibility: hidden;
-    transition: opacity 0.6s;
-}
-
-.loaded #reset,
-.loaded #source {
-    opacity: 0.9;
-    visibility: visible;
-}
-
-.loaded #hint {
-    opacity: 0.75;
-    visibility: visible;
-}
-
-.loaded #reset:hover,
-.loaded #source:hover {
-    opacity: 1;
-}
-
-#reset:focus {
-    outline: none;
-}
-
-#reset:focus-visible {
-    outline: 2px solid #0e7cfa;
-}
-
-#reset {
-    top: 16px;
-    left: 16px;
-}
-
-#source {
-    bottom: 16px;
-    right: 16px;
-}
-
-#reset img,
-#source img {
-    display: block;
-    width: 24px;
-    height: 24px;
-}
-
-#hint {
-    position: fixed;
-    z-index: 999;
-    bottom: 22px;
-    left: 16px;
-    font-family: system-ui, sans-serif;
-    font-size: 13px;
-    color: #fff;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
-    pointer-events: none;
-    user-select: none;
 }

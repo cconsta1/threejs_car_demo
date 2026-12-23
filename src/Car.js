@@ -18,14 +18,24 @@ export default class Car {
             maxForce: 10,
             maxSpeed: 15,
             maxSteerVal: Math.PI / 8,
-            maxSideAcceleration: 4,
+            maxSideAcceleration: 6,
             wheelBase: 2.4,
-            steerSpeed: 8,
-            steeringWheelTurns: 3,
+            steerSpeed: 12,
+            steeringWheelRatio: 1,
             wheelFriction: 0.8
         }
 
         this.steering = 0
+
+        // From the touch controls, -1 (right) to 1 (left)
+        this.touchSteer = 0
+
+        // For the sound
+        this.speed = 0
+        this.throttle = 0
+
+        // The car waits for the start button
+        this.started = false
 
         this.setPhysics()
         this.setControls()
@@ -57,28 +67,29 @@ export default class Car {
             { friction: this.options.wheelFriction, restitution: 0 }
         ))
 
-        // 64 sides keep the tires round enough to roll smoothly at speed
-        const rearWheelShape = new CANNON.Cylinder(0.44, 0.44, 0.26, 64)
-        const frontWheelShape = new CANNON.Cylinder(0.395, 0.395, 0.14, 64)
-        const wheelQuaternion = new CANNON.Quaternion().setFromEuler(0, 0, -Math.PI / 2)
+        // Spheres are perfectly round. Cylinders have flat sides in cannon-es, which
+        // shake the front wheels and pull the car to one side
+        const rearWheelShape = new CANNON.Sphere(0.44)
+        const frontWheelShape = new CANNON.Sphere(0.395)
         const down = new CANNON.Vec3(0, -1, 0)
 
         // Order matters: 0 and 1 are driven, 2 and 3 steer
         // The positions are the model's wheel positions averaged left/right (they differ
         // by up to 5cm in the model) so the car turns the same amount both ways
-        // tireOffset moves the physics tire to the middle of the visible tire
+        // tireOffset moves the physics tire to the middle of the visible tire at the back,
+        // at the front both sides must match or the car pulls to one side
         this.wheels = [
             { mesh: 'rear_right_wheel_rear_wheel_0', shape: rearWheelShape, tireOffset: 0.119, position: new CANNON.Vec3(0.6515, -0.517, 1.0285), axis: new CANNON.Vec3(-1, 0, 0) },
             { mesh: 'rear_left_wheel_rear_wheel_0', shape: rearWheelShape, tireOffset: -0.119, position: new CANNON.Vec3(-0.6515, -0.517, 1.0285), axis: new CANNON.Vec3(1, 0, 0) },
-            { mesh: 'front_left_wheel_front_wheel_0', shape: frontWheelShape, tireOffset: 0.033, position: new CANNON.Vec3(-0.7245, -0.5595, -1.371), axis: new CANNON.Vec3(-1, 0, 0) },
-            { mesh: 'front_right_wheel_front_wheel_0', shape: frontWheelShape, tireOffset: 0.033, position: new CANNON.Vec3(0.7245, -0.5595, -1.371), axis: new CANNON.Vec3(1, 0, 0) }
+            { mesh: 'front_left_wheel_front_wheel_0', shape: frontWheelShape, tireOffset: 0, position: new CANNON.Vec3(-0.7245, -0.5595, -1.371), axis: new CANNON.Vec3(-1, 0, 0) },
+            { mesh: 'front_right_wheel_front_wheel_0', shape: frontWheelShape, tireOffset: 0, position: new CANNON.Vec3(0.7245, -0.5595, -1.371), axis: new CANNON.Vec3(1, 0, 0) }
         ]
 
         for (const wheel of this.wheels) {
             wheel.position.vadd(this.chassisOffset, wheel.position)
 
             wheel.body = new CANNON.Body({ mass: 1, material: this.wheelMaterial })
-            wheel.body.addShape(wheel.shape, new CANNON.Vec3(wheel.tireOffset, 0, 0), wheelQuaternion)
+            wheel.body.addShape(wheel.shape, new CANNON.Vec3(wheel.tireOffset, 0, 0))
             wheel.body.angularDamping = 0.4
 
             this.vehicle.addWheel({
@@ -172,7 +183,7 @@ export default class Car {
                 this.keys[keyMap[key]] = true
             }
 
-            if (key === 'r') {
+            if (key === 'r' && this.started) {
                 this.reset()
             }
         })
@@ -184,6 +195,19 @@ export default class Car {
                 this.keys[keyMap[key]] = false
             }
         })
+
+        // The keyup event never arrives when the window loses the focus
+        window.addEventListener('blur', () => {
+            for (const key of Object.keys(this.keys)) {
+                this.keys[key] = false
+            }
+
+            this.touchSteer = 0
+        })
+    }
+
+    start() {
+        this.started = true
     }
 
     reset() {
@@ -203,7 +227,7 @@ export default class Car {
     }
 
     update(deltaTime) {
-        const { maxForce, maxSpeed, maxSteerVal, maxSideAcceleration, wheelBase, steerSpeed, steeringWheelTurns } = this.options
+        const { maxForce, maxSpeed, maxSteerVal, maxSideAcceleration, wheelBase, steerSpeed, steeringWheelRatio } = this.options
 
         // Fell off the floor
         if (this.chassisBody.position.y < -10) {
@@ -211,16 +235,21 @@ export default class Car {
         }
 
         const speed = this.chassisBody.velocity.length()
+        const forwardSpeed = -this.chassisBody.vectorToLocalFrame(this.chassisBody.velocity).z
 
         // Drive, easing off the throttle near the top speed
         let force = 0
 
-        if (this.keys.forward) {
+        if (this.started && this.keys.forward) {
             force = maxForce * THREE.MathUtils.clamp((maxSpeed - speed) * 0.5, 0, 1)
         }
-        else if (this.keys.backward) {
-            force = -maxForce * 0.5
+        else if (this.started && this.keys.backward) {
+            // Brake first, then reverse
+            force = forwardSpeed > 0.5 ? -maxForce : -maxForce * 0.5
         }
+
+        this.speed = speed
+        this.throttle = Math.abs(force) / maxForce * Number(forwardSpeed < 0.5 || force > 0)
 
         this.vehicle.setWheelForce(force, 0)
         this.vehicle.setWheelForce(-force, 1)
@@ -228,7 +257,8 @@ export default class Car {
         // Steer smoothly, and less at high speed: the angle is limited so the
         // sideways acceleration (speed² / turn radius) can't roll the car over
         const steerLimit = Math.min(maxSteerVal, Math.atan(maxSideAcceleration * wheelBase / Math.max(speed * speed, 0.01)))
-        const steerTarget = (Number(this.keys.left) - Number(this.keys.right)) * steerLimit
+        const steerInput = THREE.MathUtils.clamp(Number(this.keys.left) - Number(this.keys.right) + this.touchSteer, -1, 1)
+        const steerTarget = this.started ? steerInput * steerLimit : 0
 
         this.steering += (steerTarget - this.steering) * Math.min(1, steerSpeed * deltaTime)
         this.vehicle.setSteeringValue(this.steering, 2)
@@ -246,7 +276,7 @@ export default class Car {
         // The steering wheel follows the angle the front wheels really have
         // (the physics wheels lag a little behind the input while turning)
         const frontWheelAngle = (this.getWheelAngle(this.wheels[2]) + this.getWheelAngle(this.wheels[3])) * 0.5
-        this.steeringWheel.quaternion.setFromAxisAngle(this.steeringWheelAxis, frontWheelAngle * steeringWheelTurns)
+        this.steeringWheel.quaternion.setFromAxisAngle(this.steeringWheelAxis, frontWheelAngle * steeringWheelRatio)
 
         for (const wheel of this.wheels) {
             wheel.mesh.position.copy(wheel.body.position)

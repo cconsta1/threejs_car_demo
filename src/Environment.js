@@ -74,7 +74,7 @@ export default class Environment {
         this.sunLight = new THREE.DirectionalLight('#ffe2c4', 6)
         this.sunLight.position.copy(this.sunOffset)
         this.sunLight.castShadow = true
-        this.sunLight.shadow.mapSize.set(2048, 2048)
+        this.sunLight.shadow.mapSize.set(1024, 1024)
         this.sunLight.shadow.camera.near = 1
         this.sunLight.shadow.camera.far = 40
         this.sunLight.shadow.camera.left = -6

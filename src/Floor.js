@@ -27,9 +27,9 @@ export default class Floor {
         const path = 'textures/Stone_Floor_006_SD/Stone_Floor_006_'
 
         this.textures = {
-            color: this.textureLoader.load(`${path}basecolor.jpg`),
-            ambientOcclusion: this.textureLoader.load(`${path}ambientOcclusion.jpg`),
-            normal: this.textureLoader.load(`${path}normal.jpg`)
+            color: this.textureLoader.load(`${path}basecolor.webp`),
+            ambientOcclusion: this.textureLoader.load(`${path}ambientOcclusion.webp`),
+            normal: this.textureLoader.load(`${path}normal.webp`)
         }
 
         this.textures.color.colorSpace = THREE.SRGBColorSpace

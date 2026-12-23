@@ -3,35 +3,45 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#dfe5e8">
     <meta name="description" content="A vintage racing car with real physics, built with three.js and cannon-es">
     <title>Three.js Cannon-es Car Demo</title>
+    <link rel="preload" href="/fonts/league-gothic-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/models/vintage_racing_car/vintage_racing_car.glb" as="fetch" crossorigin>
     <link rel="stylesheet" href="./style.css">
 </head>
 
 <body>
 
-    <section id="loading-screen">
-        <svg id="loader" viewBox="0 0 160 160" role="progressbar" aria-label="Loading">
-            <circle class="loader-track" cx="80" cy="80" r="76" pathLength="100" />
-            <circle class="loader-progress" cx="80" cy="80" r="76" pathLength="100" />
-            <circle class="loader-ring loader-ring-outer" cx="80" cy="80" r="62" pathLength="100" />
-            <circle class="loader-ring loader-ring-middle" cx="80" cy="80" r="56" pathLength="100" />
-            <circle class="loader-ring loader-ring-inner" cx="80" cy="80" r="46" pathLength="100" />
-        </svg>
-    </section>
-
     <canvas class="webgl"></canvas>
 
-    <button id="reset" title="Reset the car (R)">
-        <img src="/icons/reset.png" alt="Reset">
-    </button>
+    <main id="start-screen">
+        <h1>Vintage Racing Car</h1>
+        <button id="start" disabled>Loading</button>
+    </main>
 
-    <p id="hint">WASD / arrows to drive &middot; R to reset</p>
+    <nav id="menu">
+        <button id="reset" title="Reset the car (R)" aria-label="Reset the car">
+            <svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v4.5h4.5" /></svg>
+        </button>
+        <button id="mute" title="Sound on or off (M)" aria-label="Mute" aria-pressed="false">
+            <svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" /><path class="waves" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" /></svg>
+        </button>
+        <a id="source" target="_blank" rel="noopener" href="https://github.com/cconsta1/threejs_car_demo" title="View source code" aria-label="View source code">
+            <svg viewBox="0 0 24 24"><path d="M8.5 6.5L3 12l5.5 5.5M15.5 6.5L21 12l-5.5 5.5" /></svg>
+        </a>
+    </nav>
 
-    <a id="source" target="_blank" href="https://github.com/cconsta1/threejs_car_demo" title="View source code">
-        <img src="/icons/code.svg" alt="Source code">
-    </a>
+    <p id="hint">WASD or arrows to drive, R to reset, M for sound</p>
+
+    <div id="touch-controls">
+        <div id="steer"><span id="knob"></span></div>
+        <div id="pedals">
+            <button data-key="backward">Brake</button>
+            <button data-key="forward">Gas</button>
+        </div>
+    </div>
 
     <script type="module" src="./script.js"></script>
 
