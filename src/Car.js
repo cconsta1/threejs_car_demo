@@ -17,10 +17,10 @@ export default class Car {
             spawn: new CANNON.Vec3(0, 3, 0),
             maxForce: 10,
             maxSpeed: 15,
-            maxSteerVal: Math.PI / 8,
+            maxSteerVal: Math.PI / 6,
             maxSideAcceleration: 6,
             wheelBase: 2.4,
-            steerSpeed: 12,
+            steerSpeed: 10,
             steeringWheelRatio: 1,
             wheelFriction: 0.8
         }

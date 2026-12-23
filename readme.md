@@ -28,7 +28,7 @@ Built with [three.js](https://threejs.org/) and [cannon-es](https://pmndrs.githu
   measured by opening it in the [three.js editor](https://threejs.org/editor/).
 - The steering wheel was separated from the body mesh so it turns with the front wheels.
 - The engine and tire sounds are generated with the Web Audio API, there are no audio files.
-- A chase camera eases towards a point attached behind the car.
+- A chase camera eases towards a point attached behind the car, loosely enough to see it turn.
 - The sky is the three.js `Sky` shader with drifting clouds. It is baked, together with a
   stone colored ground, into an environment map so the car reflects its surroundings.
 
@@ -39,7 +39,7 @@ src/
 ├── index.html
 ├── style.css
 ├── script.js        # Scene, renderer, loaders and the animation loop
-├── StartScreen.js   # Title, loading progress and loading errors
+├── StartScreen.js   # The line of text: loading progress, how to drive and loading errors
 ├── Sound.js         # Engine and tire sounds, generated in the browser
 ├── TouchControls.js # Steering and pedals for phones and tablets
 ├── Car.js           # Physics vehicle, GLTF model, keyboard controls and reset

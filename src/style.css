@@ -57,48 +57,49 @@ button {
     touch-action: none;
 }
 
-/**
- * Start screen
- */
+/* Fades in as soon as the floor is there */
+.webgl {
+    opacity: 0;
+    transition: opacity 0.5s;
+}
 
-#start-screen {
+.scene .webgl {
+    opacity: 1;
+}
+
+/* Only for screen readers */
+h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
+/* One line of text, and until the car starts the whole screen is its button */
+#start {
     position: fixed;
     z-index: 2;
-    inset: 0;
-    padding: max(7vh, env(safe-area-inset-top)) 24px 0;
-    text-align: center;
-    background-color: var(--sky);
-    transition: background-color 0.6s, opacity 0.4s, visibility 0.4s;
-}
-
-#start-screen.ready {
-    background-color: transparent;
-}
-
-.started #start-screen {
-    opacity: 0;
-    visibility: hidden;
-}
-
-h1 {
-    font-size: clamp(3.5rem, min(9vw, 15vh), 6rem);
-    font-weight: 400;
-    line-height: 1;
-}
-
-#start {
-    margin-top: 0.75rem;
-    line-height: 1.2;
-    font-size: 1.5rem;
+    left: max(18px, env(safe-area-inset-left));
+    bottom: calc(14px + env(safe-area-inset-bottom));
+    font-size: 1.25rem;
     letter-spacing: 0.02em;
     font-variant-numeric: tabular-nums;
+    transition: color 0.5s;
 }
 
-/* The whole screen is the button */
-#start::after {
+.scene #start {
+    color: var(--paper);
+}
+
+#start:not(:disabled)::after {
     content: '';
-    position: absolute;
+    position: fixed;
     inset: 0;
+}
+
+.started #start {
+    pointer-events: none;
 }
 
 /**
@@ -106,7 +107,6 @@ h1 {
  */
 
 #menu,
-#hint,
 #touch-controls {
     position: fixed;
     z-index: 1;
@@ -116,7 +116,6 @@ h1 {
 }
 
 .started #menu,
-.started #hint,
 .started #touch-controls {
     opacity: 1;
     visibility: visible;
@@ -151,15 +150,6 @@ svg {
 
 #mute[aria-pressed='true'] .waves {
     display: none;
-}
-
-#hint {
-    bottom: 14px;
-    left: 18px;
-    font-size: 1.25rem;
-    letter-spacing: 0.02em;
-    color: var(--paper);
-    pointer-events: none;
 }
 
 /**
@@ -243,13 +233,21 @@ svg {
         display: block;
     }
 
-    #hint {
+    /* The one thing to do on a phone, so big and in the middle */
+    #start {
+        left: 0;
+        right: 0;
+        bottom: calc(12vh + env(safe-area-inset-bottom));
+        font-size: 2.5rem;
+    }
+
+    .started #start {
         display: none;
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    #start-screen {
+    .webgl {
         transition-duration: 0.01s;
     }
 }

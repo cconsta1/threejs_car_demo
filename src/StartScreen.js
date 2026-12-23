@@ -1,18 +1,19 @@
 /**
  * Start screen
  *
- * The title and one line of text: the loading progress, then the invitation
- * to drive. The whole screen is the button, and the driving keys work too
+ * There is no screen, only one line of text over the scene: the loading
+ * progress, then how to drive. The car drops from the sky once it is loaded
  */
 
 export default class StartScreen {
     constructor(onStart) {
         this.onStart = onStart
 
-        this.element = document.getElementById('start-screen')
         this.button = document.getElementById('start')
+        this.isTouch = window.matchMedia('(pointer: coarse)').matches
         this.state = 'loading'
 
+        // On phones a tap anywhere is also what allows the sound to play
         this.button.addEventListener('click', () => {
             if (this.state === 'failed') {
                 window.location.reload()
@@ -34,17 +35,19 @@ export default class StartScreen {
         }
     }
 
+    // The floor is there, show the scene while the car still loads
+    showScene() {
+        document.body.classList.add('scene')
+    }
+
     ready() {
         if (this.state !== 'loading') {
             return
         }
 
-        const isTouch = window.matchMedia('(pointer: coarse)').matches
-
         this.state = 'ready'
-        this.button.textContent = isTouch ? 'Tap to drive' : 'Press an arrow key to drive'
+        this.button.textContent = this.isTouch ? 'Tap to drive' : 'WASD or arrows to drive, R to reset, M for sound'
         this.button.disabled = false
-        this.element.classList.add('ready')
     }
 
     start() {
@@ -56,6 +59,7 @@ export default class StartScreen {
         document.body.classList.add('started')
 
         // Give the focus back to the page so the keys drive the car
+        this.button.disabled = true
         this.button.blur()
         this.onStart()
     }

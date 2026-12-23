@@ -15,7 +15,8 @@ export default class Floor {
         this.textureLoader = textureLoader
         this.anisotropy = anisotropy
 
-        this.size = 200
+        // The fog hides the end long before the car gets there
+        this.size = 1200
         this.tileSize = 6
 
         this.setTextures()
@@ -48,7 +49,7 @@ export default class Floor {
         this.mesh = new THREE.Mesh(
             new THREE.PlaneGeometry(this.size, this.size),
             new THREE.MeshStandardMaterial({
-                color: '#fcece0',
+                color: new THREE.Color(1.3, 1.17, 1.06),
                 metalness: 0,
                 roughness: 0.95,
                 map: this.textures.color,
@@ -58,9 +59,21 @@ export default class Floor {
                 envMapIntensity: 0.4
             })
         )
+        this.addVariation()
         this.mesh.rotation.x = -Math.PI * 0.5
         this.mesh.receiveShadow = true
         this.scene.add(this.mesh)
+    }
+
+    // Large lighter and darker areas, so the repeating texture doesn't show
+    addVariation() {
+        this.mesh.material.onBeforeCompile = (shader) => {
+            shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', `
+                #include <map_fragment>
+                float broad = texture2D(map, vMapUv * 0.031, 3.0).g + texture2D(map, vMapUv.yx * 0.113, 3.0).g;
+                diffuseColor.rgb *= clamp(0.45 + broad * 12.0, 0.7, 1.35);
+            `)
+        }
     }
 
     setBody() {

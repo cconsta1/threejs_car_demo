@@ -15,10 +15,12 @@ export default class Environment {
         this.renderer = renderer
 
         this.options = {
-            elevation: 28,
+            elevation: 24,
             azimuth: 50,
             groundColor: '#6b655d',
-            fogColor: '#c4cdd6'
+            // The sky at the horizon, away from the sun and towards it
+            fogColor: '#d4dde1',
+            fogSunColor: '#fefefd'
         }
 
         this.setSky()
@@ -36,9 +38,10 @@ export default class Environment {
         uniforms.rayleigh.value = 1.6
         uniforms.mieCoefficient.value = 0.005
         uniforms.mieDirectionalG.value = 0.8
-        uniforms.cloudCoverage.value = 0.35
-        uniforms.cloudDensity.value = 0.5
-        uniforms.cloudScale.value = 0.00015
+        uniforms.cloudCoverage.value = 0.42
+        uniforms.cloudDensity.value = 1.4
+        uniforms.cloudScale.value = 0.00045
+        uniforms.cloudElevation.value = 0.6
 
         const phi = THREE.MathUtils.degToRad(90 - this.options.elevation)
         const theta = THREE.MathUtils.degToRad(this.options.azimuth)
@@ -87,13 +90,23 @@ export default class Environment {
     }
 
     setFog() {
-        this.scene.fog = new THREE.Fog(this.options.fogColor, 30, 95)
+        this.fogColor = new THREE.Color(this.options.fogColor)
+        this.fogSunColor = new THREE.Color(this.options.fogSunColor)
+        this.viewDirection = new THREE.Vector3()
+        this.sunHeading = this.sunDirection.clone().setY(0).normalize()
+
+        this.scene.fog = new THREE.Fog(this.options.fogColor, 30, 160)
     }
 
-    update(target, elapsedTime) {
+    update(target, elapsedTime, camera) {
         this.sunLight.target.position.copy(target)
         this.sunLight.position.copy(target).add(this.sunOffset)
 
         this.sky.material.uniforms.time.value = elapsedTime
+
+        // The horizon is brighter towards the sun, the fog follows so the floor melts into it
+        camera.getWorldDirection(this.viewDirection).setY(0).normalize()
+        const towardsSun = (this.viewDirection.dot(this.sunHeading) + 1) * 0.5
+        this.scene.fog.color.lerpColors(this.fogColor, this.fogSunColor, towardsSun ** 1.5)
     }
 }

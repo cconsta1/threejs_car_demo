@@ -102,31 +102,11 @@ world.solver.iterations = 20
  * Loaders
  */
 
-const loadingProgress = {
-    files: 0,
-    model: null
-}
+const loadingManager = new THREE.LoadingManager(() => startScreen.ready())
 
-const updateLoader = () => {
-    // The car is most of the download (when its size is known), the floor textures are the rest
-    const progress = loadingProgress.model === null
-        ? loadingProgress.files
-        : loadingProgress.model * 0.85 + loadingProgress.files * 0.15
-    startScreen.setProgress(progress)
-}
-
-const loadingManager = new THREE.LoadingManager(
-    // Loaded
-    () => startScreen.ready(),
-
-    // Progress
-    (url, itemsLoaded, itemsTotal) => {
-        loadingProgress.files = itemsLoaded / itemsTotal
-        updateLoader()
-    }
-)
-
-const textureLoader = new THREE.TextureLoader(loadingManager)
+// The floor is small and comes first, the scene shows as soon as it is there
+const floorManager = new THREE.LoadingManager(() => startScreen.showScene())
+const textureLoader = new THREE.TextureLoader(floorManager)
 
 const dracoLoader = new DRACOLoader()
 dracoLoader.preload()
@@ -148,12 +128,12 @@ gltfLoader.load(
     'models/vintage_racing_car/vintage_racing_car.glb',
     (gltf) => {
         car.setModel(gltf.scene, anisotropy)
+        car.reset()
         chaseCamera.follow(car.chassisMesh)
     },
     (event) => {
         if (event.lengthComputable) {
-            loadingProgress.model = event.loaded / event.total
-            updateLoader()
+            startScreen.setProgress(event.loaded / event.total)
         }
     },
     () => startScreen.fail('The car didn’t load. Tap to try again')
@@ -208,8 +188,8 @@ const tick = (timestamp) => {
     // Drive the car and sync the light and the camera with it
     car.update(deltaTime)
     sound.update(deltaTime)
-    environment.update(car.chassisBody.position, elapsedTime)
     chaseCamera.update(deltaTime)
+    environment.update(car.chassisBody.position, elapsedTime, camera)
 
     // Render
     renderer.render(scene, camera)

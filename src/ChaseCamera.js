@@ -29,12 +29,11 @@ export default class ChaseCamera {
 
         this.pivot.getWorldPosition(this.view)
 
-        if (this.view.y < 1) {
-            this.view.y = 1
-        }
+        // Never under the floor, and don't drop from the sky together with the car
+        this.view.y = THREE.MathUtils.clamp(this.view.y, 1, 3)
 
-        // Same feel as a 0.3 lerp per frame at 60fps, whatever the frame rate
-        this.camera.position.lerp(this.view, 1 - Math.exp(-21 * deltaTime))
+        // Loose enough that the car turns before the camera does and pulls away with speed
+        this.camera.position.lerp(this.view, 1 - Math.exp(-7 * deltaTime))
         this.camera.lookAt(this.target.position)
     }
 }
