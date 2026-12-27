@@ -161,6 +161,7 @@ export default class Car {
             right: false
         }
 
+        const heldKeys = new Set()
         const keyMap = {
             w: 'forward',
             ArrowUp: 'forward',
@@ -180,6 +181,7 @@ export default class Car {
             const key = getKey(event)
 
             if (keyMap[key]) {
+                heldKeys.add(key)
                 this.keys[keyMap[key]] = true
             }
 
@@ -191,13 +193,20 @@ export default class Car {
         window.addEventListener('keyup', (event) => {
             const key = getKey(event)
 
-            if (keyMap[key]) {
-                this.keys[keyMap[key]] = false
+            if (!heldKeys.delete(key)) {
+                return
+            }
+
+            // The other key for this direction may still be down
+            const direction = keyMap[key]
+            if (![...heldKeys].some((other) => keyMap[other] === direction)) {
+                this.keys[direction] = false
             }
         })
 
         // The keyup event never arrives when the window loses the focus
         window.addEventListener('blur', () => {
+            heldKeys.clear()
             for (const key of Object.keys(this.keys)) {
                 this.keys[key] = false
             }
