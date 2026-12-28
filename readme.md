@@ -3,7 +3,7 @@
 A vintage racing car from Sketchfab, driven with real physics in the browser.
 Built with [three.js](https://threejs.org/) and [cannon-es](https://pmndrs.github.io/cannon-es/docs/index.html).
 
-**Live demo: [threejs-car-demo.vercel.app](https://threejs-car-demo.vercel.app/)**
+**Live demo: [cconsta1.github.io/threejs_car_demo](https://cconsta1.github.io/threejs_car_demo/)**
 
 ![The vintage racing car on the stone floor](.github/screenshot.jpg)
 
